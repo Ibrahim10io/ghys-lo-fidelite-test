@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow,noarchive,nosnippet">
 <title>Ghys & Lo — Carte fidélité (TEST)</title>
+<meta name="theme-color" content="#173F35">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ghys & Lo">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,900&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -313,6 +320,18 @@ button .ripple{position:absolute;border-radius:50%;background:var(--gold);opacit
         </div>
         <div class="points"><b id="points">10</b><small>points</small></div>
       </div>
+      <section class="feature" id="walletBox" aria-label="Ajouter directement ta carte au Wallet">
+        <h3>Ajoute-la directement à ton <span>Wallet</span></h3>
+        <p>Ta carte vient d'être créée. Mets-la dans ton téléphone maintenant, prête à présenter au comptoir.</p>
+        <div class="walletGrid" id="walletGrid">
+          <button class="btn-wallet google" id="btnGoogleWallet" type="button"><small>Ajouter directement à</small>Google Wallet</button>
+          <button class="btn-wallet" id="btnAppleWallet" type="button"><small>Ajouter directement à</small>Apple Wallet</button>
+        </div>
+        <div class="actions" style="margin-top:10px">
+          <button class="btn-gold" id="btnInstallCard" type="button">Ajouter la carte à mon écran d'accueil</button>
+        </div>
+        <p class="miniResult show" id="walletStatus">Google Wallet d'abord sur Android/Samsung. Le vrai pass demande encore l'activation gratuite de l'émetteur Google ; en attendant, l'écran d'accueil marche tout de suite.</p>
+      </section>
       <div class="stamps" id="stamps" aria-label="Tampons"></div>
       <div class="progress"><div class="bar" id="bar"></div></div>
       <p class="status" id="status"></p>
@@ -329,14 +348,6 @@ button .ripple{position:absolute;border-radius:50%;background:var(--gold);opacit
         </div>
       </div>
 
-      <section class="feature" aria-label="Ajouter la carte au Wallet, test">
-        <h3>Ta carte dans ton <span>Wallet</span></h3>
-        <p>Sans application à installer : ta carte fidélité reste dans le téléphone, prête à présenter au comptoir. Boutons de test — aucun vrai pass n'est créé ici.</p>
-        <div class="walletGrid">
-          <button class="btn-wallet" id="btnAppleWallet" type="button"><small>Test</small>Ajouter à Apple Wallet</button>
-          <button class="btn-wallet google" id="btnGoogleWallet" type="button"><small>Test</small>Ajouter à Google Wallet</button>
-        </div>
-      </section>
       <section class="feature" aria-label="Parrainage, test">
         <h3>Parraine un ami, <span>gagnez tous les deux</span></h3>
         <p>Envoie ton lien personnel. À la première visite de ton ami, il gagne son tampon et toi aussi : <b>+1 tampon chacun</b>.</p>
@@ -349,10 +360,12 @@ button .ripple{position:absolute;border-radius:50%;background:var(--gold);opacit
       </section>
       <section class="feature" aria-label="Relance automatique, test">
         <h3>Relance automatique <span>si tu ne reviens pas</span></h3>
-        <p>Si un client n'est pas revenu depuis <b>4 semaines</b>, il reçoit une notification personnalisée avec son prénom et ses tampons restants.</p>
+        <p>Si tu n'es pas revenu depuis <b>4 semaines</b>, tu reçois une <b>vraie notification dans le rideau de ton téléphone</b>, avec ton prénom et tes tampons restants. Pas un pop-up dans la page.</p>
         <span class="lastVisit" id="lastVisit"></span>
+        <p class="miniResult show" id="notifStatus">Notifications : à activer une fois sur ton téléphone.</p>
         <div class="actions">
-          <button class="btn-gold" id="btnSimRelance" type="button">Simuler 4 semaines sans visite</button>
+          <button class="btn-main" id="btnEnableNotif" type="button">Activer les notifications</button>
+          <button class="btn-gold" id="btnSimRelance" type="button">Simuler 4 semaines : recevoir la notification</button>
         </div>
       </section>
       <div class="actions">
@@ -423,7 +436,7 @@ button .ripple{position:absolute;border-radius:50%;background:var(--gold);opacit
     </div>
   </section>
 </main>
-<p class="note">Prototype de test public uniquement — admin, relance 4 semaines, parrainage et Wallet sont des simulations avec clients fictifs, aucune notification ni aucun pass réel, aucune donnée envoyée, carte gardée dans ce navigateur seulement, restaurant non contacté. Le QR encode l'adresse publique de cette page suivie de #creer.</p>
+<p class="note">Prototype de test public uniquement — la relance déclenche une vraie notification système sur ce téléphone après autorisation, mais l'envoi automatique à tous les clients et le vrai pass Wallet demanderont un backend et les comptes émetteurs Google/Apple. Aucune donnée envoyée, carte gardée dans ce navigateur seulement, restaurant non contacté. Le QR encode l'adresse publique de cette page suivie de #creer.</p>
 
 <div class="sheetWrap" id="sheetWrap" aria-hidden="true">
   <div class="sheetBg" id="sheetBg"></div>
@@ -554,7 +567,7 @@ $('formCreate').addEventListener('submit', e => {
     confetti(); toast(viaParrain ? 'Bienvenue ' + nom + ' ! Bienvenue + parrainage : 2 tampons, ton ami gagne aussi +1' : 'Bienvenue ' + nom + ' ! 1 tampon de bienvenue');
     setTimeout(() => {
       btn.disabled = false; btn.classList.remove('done'); btn.textContent = 'Créer ma carte fidélité';
-      history.pushState(null,'','#carte'); renderCard(card.stamps-1); show('carte', btn);
+      history.pushState(null,'','#carte'); renderCard(card.stamps-1); show('carte', btn); setTimeout(()=>$('walletBox').scrollIntoView({behavior:'smooth',block:'center'}),350);
     }, 800);
   }, 500);
 });
@@ -585,8 +598,9 @@ function renderCard(popIndex){
   $('referralLink').textContent = referralUrl();
   const days = card.lastVisit ? Math.floor((Date.now()-card.lastVisit)/86400000) : 0;
   $('lastVisit').textContent = days <= 0 ? 'Dernière visite : aujourd\'hui (test)' : 'Dernière visite : il y a ' + days + ' jour' + (days>1?'s':'') + ' (test)';
-  $('btnAppleWallet').innerHTML = '<small>Test</small>' + (card.wallet==='apple' ? 'Carte ajoutée à Apple Wallet ✓' : 'Ajouter à Apple Wallet');
-  $('btnGoogleWallet').innerHTML = '<small>Test</small>' + (card.wallet==='google' ? 'Carte ajoutée à Google Wallet ✓' : 'Ajouter à Google Wallet');
+  $('btnAppleWallet').innerHTML = '<small>Ajouter directement à</small>' + (card.wallet==='apple' ? 'Apple Wallet ✓' : 'Apple Wallet');
+  $('btnGoogleWallet').innerHTML = '<small>Ajouter directement à</small>' + (card.wallet==='google' ? 'Google Wallet ✓' : 'Google Wallet');
+  updateNotifStatus();
   if (card.stamps < MAX && !$('btnStamp').dataset.busy) $('btnStamp').textContent = 'Simuler un scan comptoir : +1 tampon';
 }
 $('btnStamp').addEventListener('click', e => {
@@ -639,66 +653,107 @@ $('sheetClose').addEventListener('click', e => { ripple(e, e.currentTarget); clo
 $('sheetBg').addEventListener('click', closeSheet);
 $('sheetPrimary').addEventListener('click', e => { ripple(e, e.currentTarget); const a = sheetPrimaryAction; closeSheet(); if (a) setTimeout(a, 170); });
 
-// Wallet test
-function walletTest(kind, btn){
-  ripple({clientX:0,clientY:0}, btn);
-  const name = kind === 'apple' ? 'Apple Wallet' : 'Google Wallet';
-  openSheet(btn,
-    '<h3>Ajouter à ' + name + '</h3><p>Test : en vrai, ce bouton créerait le pass fidélité Ghys & Lo dans ' + name + ', sans application à installer, avec tes tampons mis à jour à chaque passage. Ici, aucun vrai pass n\'est créé et aucune donnée n\'est envoyée.</p>',
-    'Simuler l\'ajout au Wallet',
-    () => { if (card) { card.wallet = kind; save(); renderCard(); } confetti(); toast('Carte ajoutée à ' + name + ' (simulation)'); });
+// ===== Wallet direct + notifications système =====
+// Remplir ces URLs quand les comptes émetteurs seront activés :
+// Google : lien signé https://pay.google.com/gp/v/save/<JWT> (issuer ID + compte de service, gratuit, démo puis publication validée par Google)
+// Apple : lien .pkpass signé (certificat Pass Type ID, Apple Developer payant ou plateforme tierce)
+const WALLET = { googleSaveUrl: '', applePassUrl: '' };
+let deferredInstallPrompt = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstallPrompt = e; });
+if (/iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+  const grid = $('walletGrid'); grid.appendChild($('btnGoogleWallet')); // Apple en premier sur iPhone
+  $('walletStatus').textContent = "Apple Wallet d'abord sur iPhone. Le vrai pass demande un certificat Apple signé ; en attendant, l'écran d'accueil marche tout de suite.";
 }
-$('btnAppleWallet').addEventListener('click', e => walletTest('apple', e.currentTarget));
-$('btnGoogleWallet').addEventListener('click', e => walletTest('google', e.currentTarget));
+async function installCard(btn){
+  ripple({clientX:0,clientY:0}, btn);
+  if (deferredInstallPrompt) {
+    deferredInstallPrompt.prompt();
+    const choice = await deferredInstallPrompt.userChoice.catch(()=>null);
+    deferredInstallPrompt = null;
+    if (choice && choice.outcome === 'accepted') { if(card){card.wallet='home';save();} toast("Carte ajoutée à ton écran d'accueil"); return; }
+  }
+  openSheet(btn,
+    '<h3>Ajouter à ton écran d\'accueil</h3><p>Sur ton Samsung : menu du navigateur (⋮) → <b>Ajouter à l\'écran d\'accueil</b> ou <b>Installer l\'application</b>. Ta carte Ghys & Lo s\'ouvrira alors en un toucher, comme une appli, avec ton QR et tes tampons.</p>',
+    "C'est fait",
+    () => { if(card){card.wallet='home';save();renderCard();} toast("Carte sur ton écran d'accueil"); });
+}
+$('btnInstallCard').addEventListener('click', e => installCard(e.currentTarget));
 
-// Parrainage
-$('btnShareReferral').addEventListener('click', async e => {
-  const btn = e.currentTarget; ripple(e, btn);
-  const url = referralUrl();
-  const text = 'Rejoins la carte fidélité Ghys & Lo avec mon lien : à ta première visite, on gagne +1 tampon chacun !';
+function walletDirect(kind, btn){
+  ripple({clientX:0,clientY:0}, btn);
+  const url = kind === 'google' ? WALLET.googleSaveUrl : WALLET.applePassUrl;
+  if (url) { if(card){card.wallet=kind;save();} location.href = url; return; }
+  const isGoogle = kind === 'google';
+  openSheet(btn,
+    '<h3>' + (isGoogle ? 'Google Wallet' : 'Apple Wallet') + ' : activation émetteur requise</h3>' +
+    (isGoogle
+      ? '<p>Le vrai pass Google est <b>gratuit, sans abonnement</b>, mais Google exige un <b>compte émetteur (Issuer ID)</b> dans la Google Pay & Wallet Console, un compte de service qui signe le lien d\'ajout, d\'abord en mode démo (comptes test seulement, mention TEST ONLY), puis une validation de publication pour tous les clients. Sans cette signature, aucun site ne peut ajouter un vrai pass à ton Google Wallet.</p><p>En attendant, ajoute la carte à ton écran d\'accueil : elle marche tout de suite sur ton Samsung.</p>'
+      : '<p>Le vrai pass Apple exige un fichier <b>.pkpass signé avec un certificat Pass Type ID</b>, donc un compte Apple Developer payant ou une plateforme qui signe à ta place. Sans cette signature, l\'iPhone refuse le pass.</p><p>En attendant, ajoute la carte à ton écran d\'accueil : elle marche tout de suite.</p>'),
+    "Ajouter à mon écran d'accueil",
+    () => installCard(btn));
+}
+$('btnAppleWallet').addEventListener('click', e => walletDirect('apple', e.currentTarget));
+$('btnGoogleWallet').addEventListener('click', e => walletDirect('google', e.currentTarget));
+
+// Service worker + vraie notification dans le rideau du téléphone
+let swRegistration = null;
+async function registerSW(){
+  if (!('serviceWorker' in navigator)) return null;
+  try { swRegistration = await navigator.serviceWorker.register('sw.js'); await navigator.serviceWorker.ready; return swRegistration; }
+  catch(e){ return null; }
+}
+registerSW();
+function notifSupported(){ return 'Notification' in window; }
+function updateNotifStatus(){
+  const el = $('notifStatus'); if (!el) return;
+  if (!notifSupported()) el.textContent = 'Notifications non prises en charge par ce navigateur.';
+  else if (Notification.permission === 'granted') el.textContent = 'Notifications activées : la relance arrivera dans le rideau de ton téléphone.';
+  else if (Notification.permission === 'denied') el.textContent = 'Notifications bloquées : autorise-les dans les réglages du navigateur pour ce site.';
+  else el.textContent = 'Notifications : à activer une fois sur ton téléphone.';
+}
+async function ensureNotifPermission(){
+  if (!notifSupported()) { toast('Notifications non prises en charge ici', true); return false; }
+  if (Notification.permission === 'granted') return true;
+  if (Notification.permission === 'denied') { updateNotifStatus(); toast('Notifications bloquées : autorise-les dans les réglages du navigateur', true); return false; }
+  const perm = await Notification.requestPermission().catch(()=> 'denied');
+  updateNotifStatus();
+  return perm === 'granted';
+}
+async function showSystemNotification(title, body, tag){
+  if (!(await ensureNotifPermission())) return false;
+  const opts = { body, icon:'icon.svg', badge:'icon.svg', tag: tag || 'ghys-lo-relance', renotify:true, vibrate:[120,60,120], data:{url: baseUrl + '#carte'} };
+  const reg = swRegistration || await registerSW();
   try {
-    if (navigator.share) { await navigator.share({title:'Ghys & Lo — Carte fidélité', text, url}); toast('Lien de parrainage partagé'); }
-    else { await navigator.clipboard.writeText(url); toast('Lien de parrainage copié'); }
-  } catch(err) {
-    try { await navigator.clipboard.writeText(url); toast('Lien de parrainage copié'); }
-    catch(e2) { toast('Copie le lien affiché ci-dessus', true); }
+    if (reg && reg.showNotification) { await reg.showNotification(title, opts); return true; }
+    const n = new Notification(title, opts);
+    n.onclick = () => { window.focus(); history.pushState(null,'','#carte'); route(); n.close(); };
+    return true;
+  } catch(e){ return false; }
+}
+function relanceMessage(c){
+  const left = MAX - c.stamps;
+  const prenom = c.nom.trim().split(/\s+/)[0];
+  return left > 0
+    ? 'Bonjour ' + prenom + ', ça fait 4 semaines qu\'on ne t\'a pas vu chez Ghys & Lo. Il te manque ' + left + ' tampon' + (left>1?'s':'') + ' pour ta récompense, on t\'attend à Labège !'
+    : 'Bonjour ' + prenom + ', ça fait 4 semaines qu\'on ne t\'a pas vu chez Ghys & Lo. Ta récompense t\'attend toujours, viens en profiter à Labège !';
+}
+async function sendRelanceNotification(c){
+  return showSystemNotification('Ghys & Lo — on ne t\'a pas vu depuis 4 semaines', relanceMessage(c), 'ghys-lo-relance-' + c.code);
+}
+$('btnEnableNotif').addEventListener('click', async e => {
+  ripple(e, e.currentTarget);
+  if (await ensureNotifPermission()) {
+    toast('Notifications activées');
+    await showSystemNotification('Ghys & Lo', 'Notifications activées : tu recevras ta relance ici, dans le rideau de ton téléphone.', 'ghys-lo-bienvenue');
   }
 });
-$('btnSimFriend').addEventListener('click', e => {
-  const btn = e.currentTarget; ripple(e, btn);
-  if (!card) return;
-  btn.disabled = true; btn.innerHTML = '<span class="spin"></span>Première visite de ton ami…';
-  setTimeout(()=>{
-    const gained = card.stamps < MAX;
-    if (gained) card.stamps++;
-    card.referrals = (card.referrals||0) + 1;
-    card.lastVisit = Date.now(); save(); renderCard(gained ? card.stamps-1 : undefined);
-    const box = $('friendResult');
-    box.innerHTML = 'Ton ami a créé sa carte et fait sa première visite : <b>lui +1 tampon de parrainage</b> (2 avec la bienvenue), <b>toi ' + (gained ? '+1 tampon' : 'carte déjà pleine') + '</b>. Parrainages test : ' + card.referrals + '.';
-    box.classList.add('show');
-    confetti(); toast(gained ? 'Parrainage réussi : +1 tampon chacun !' : 'Parrainage réussi, ta carte est déjà pleine');
-    btn.disabled = false; btn.textContent = "Simuler la première visite d'un ami";
-  }, 500);
-});
-
-// Relance automatique 4 semaines
-function showRelance(originBtn){
-  if (!card) return;
-  const left = MAX - card.stamps;
-  const msg = left > 0
-    ? 'Bonjour ' + firstName() + ', ça fait 4 semaines qu\'on ne t\'a pas vu chez Ghys & Lo. Il te manque ' + left + ' tampon' + (left>1?'s':'') + ' pour ta récompense, on t\'attend à Labège !'
-    : 'Bonjour ' + firstName() + ', ça fait 4 semaines qu\'on ne t\'a pas vu chez Ghys & Lo. Ta récompense t\'attend toujours, viens en profiter à Labège !';
-  openSheet(originBtn,
-    '<div class="notifHead"><div class="notifIcon">G&amp;L</div><div><b>Ghys & Lo</b><small>Notification · à l\'instant · simulation</small></div></div>' +
-    '<h3>On ne t\'a pas vu depuis 4 semaines</h3><p>' + msg + '</p>',
-    'Je reviens chez Ghys & Lo',
-    () => { if (card) { card.lastVisit = Date.now(); save(); renderCard(); } toast('Parfait ' + firstName() + ', à très vite !'); });
-}
-$('btnSimRelance').addEventListener('click', e => {
+$('btnSimRelance').addEventListener('click', async e => {
   const btn = e.currentTarget; ripple(e, btn);
   if (!card) return;
   card.lastVisit = Date.now() - 28*86400000; save(); renderCard();
-  setTimeout(()=>showRelance(btn), 260);
+  const ok = await sendRelanceNotification(card);
+  if (ok) toast('Notification envoyée : regarde le rideau de ton téléphone');
+  else toast('Autorise les notifications pour recevoir la relance', true);
 });
 
 
@@ -805,15 +860,10 @@ function adminAddStamp(c, btn){
   toast('Tampon ajouté à ' + c.nom + ' : ' + c.stamps + ' / ' + MAX);
   if (btn) openSheet(btn, '<h3>Tampon ajouté</h3><p><b>'+esc(c.nom)+'</b> a maintenant <b>'+c.stamps+' / '+MAX+' tampons</b> ('+(c.stamps*10)+' points). Dernière visite mise à aujourd\'hui.</p>', 'Parfait', null);
 }
-function adminRelance(c, btn){
-  const left = MAX - c.stamps;
-  const prenom = c.nom.trim().split(/\s+/)[0];
-  openSheet(btn,
-    '<div class="notifHead"><div class="notifIcon">G&amp;L</div><div><b>Ghys & Lo</b><small>Relance à ' + esc(c.nom) + ' · simulation</small></div></div>' +
-    '<h3>Notification personnalisée</h3><p>Bonjour ' + esc(prenom) + ', ça fait ' + Math.max(4, Math.floor(daysSince(c.lastVisit)/7)) + ' semaines qu\'on ne t\'a pas vu chez Ghys & Lo. ' +
-    (left>0 ? 'Il te manque ' + left + ' tampon' + (left>1?'s':'') + ' pour ta récompense, on t\'attend à Labège !' : 'Ta récompense t\'attend toujours, viens en profiter à Labège !') + '</p>',
-    'Envoyer la relance (simulation)',
-    () => { c.relanceSentAt = Date.now(); saveClients(); renderAdmin(); toast('Relance envoyée à ' + c.nom + ' (simulation)'); });
+async function adminRelance(c, btn){
+  const ok = await sendRelanceNotification(c);
+  c.relanceSentAt = Date.now(); saveClients(); renderAdmin();
+  toast(ok ? 'Relance envoyée à ' + c.nom + ' — notification dans le rideau de ce téléphone (simulation)' : 'Relance notée pour ' + c.nom + ' — autorise les notifications pour la voir dans le rideau', !ok);
 }
 $('clientList').addEventListener('click', e => {
   const btn = e.target.closest('button[data-act]'); if (!btn) return;
@@ -859,13 +909,15 @@ $('btnAdminScan').addEventListener('click', e => {
   adminAddStamp(c, btn);
 });
 $('scanInput').addEventListener('keydown', e => { if (e.key==='Enter') $('btnAdminScan').click(); });
-$('btnSendRelances').addEventListener('click', e => {
+$('btnSendRelances').addEventListener('click', async e => {
   const btn = e.currentTarget; ripple(e, btn);
   const due = clients.filter(isDue);
   if (!due.length) { toast('Aucun client à relancer'); return; }
-  openSheet(btn, '<h3>Envoyer ' + due.length + ' relance' + (due.length>1?'s':'') + ' ?</h3><p>Clients pas revenus depuis 4 semaines ou plus : <b>' + due.map(c=>esc(c.nom)).join(', ') + '</b>. Chacun reçoit une notification personnalisée avec son prénom et ses tampons restants. Simulation locale, rien n\'est envoyé en vrai.</p>',
-    'Envoyer les relances (simulation)',
-    () => { due.forEach(c=>c.relanceSentAt=Date.now()); saveClients(); renderAdmin(); toast(due.length + ' relance' + (due.length>1?'s':'') + ' envoyée' + (due.length>1?'s':'') + ' (simulation)'); });
+  // En vrai, chaque client reçoit sa notification sur son téléphone.
+  // Ici, une notification d'exemple arrive dans le rideau de ce téléphone.
+  const ok = await sendRelanceNotification(due[0]);
+  due.forEach(c=>c.relanceSentAt=Date.now()); saveClients(); renderAdmin();
+  toast(due.length + ' relance' + (due.length>1?'s':'') + ' envoyée' + (due.length>1?'s':'') + (ok ? ' — exemple dans le rideau de ton téléphone' : ' — autorise les notifications pour voir l\'exemple'), !ok);
 });
 function openAdmin(btn){ history.pushState(null,'','#admin'); renderAdmin(); show('admin', btn); }
 $('btnAdminHome').addEventListener('click', e => { ripple(e,e.currentTarget); openAdmin(e.currentTarget); });
@@ -882,9 +934,15 @@ $('btnResetAdmin').addEventListener('click', e => {
 });
 
 route();
-// Relance auto réelle du test : carte pas utilisée depuis 28 jours
-if (card && card.lastVisit && Date.now() - card.lastVisit >= 28*86400000) {
-  setTimeout(()=>showRelance($('btnSimRelance')), 600);
+updateNotifStatus();
+// Relance auto : vraie notification système, une fois par jour, si déjà autorisée
+if (card && card.lastVisit && Date.now() - card.lastVisit >= 28*86400000 && notifSupported() && Notification.permission === 'granted') {
+  const today = new Date().toDateString();
+  let lastNotif = ''; try { lastNotif = localStorage.getItem(KEY+'-relance-notif') || ''; } catch(e) {}
+  if (lastNotif !== today) {
+    try { localStorage.setItem(KEY+'-relance-notif', today); } catch(e) {}
+    setTimeout(()=>sendRelanceNotification(card), 600);
+  }
 }
 </script>
 </body>
