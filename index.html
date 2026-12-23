@@ -327,10 +327,7 @@ button .ripple{position:absolute;border-radius:50%;background:var(--gold);opacit
           <button class="btn-wallet google" id="btnGoogleWallet" type="button"><small>Ajouter directement à</small>Google Wallet</button>
           <button class="btn-wallet" id="btnAppleWallet" type="button"><small>Ajouter directement à</small>Apple Wallet</button>
         </div>
-        <div class="actions" style="margin-top:10px">
-          <button class="btn-gold" id="btnInstallCard" type="button">Ajouter la carte à mon écran d'accueil</button>
-        </div>
-        <p class="miniResult show" id="walletStatus">Google Wallet d'abord sur Android/Samsung. Le vrai pass demande encore l'activation gratuite de l'émetteur Google ; en attendant, l'écran d'accueil marche tout de suite.</p>
+        <p class="miniResult show" id="walletStatus">Vrai pass Google Wallet / Apple Wallet, comme la vidéo Fidélia. Pas de raccourci écran d'accueil.</p>
       </section>
       <div class="stamps" id="stamps" aria-label="Tampons"></div>
       <div class="progress"><div class="bar" id="bar"></div></div>
@@ -436,7 +433,7 @@ button .ripple{position:absolute;border-radius:50%;background:var(--gold);opacit
     </div>
   </section>
 </main>
-<p class="note">Prototype de test public uniquement — la relance déclenche une vraie notification système sur ce téléphone après autorisation, mais l'envoi automatique à tous les clients et le vrai pass Wallet demanderont un backend et les comptes émetteurs Google/Apple. Aucune donnée envoyée, carte gardée dans ce navigateur seulement, restaurant non contacté. Le QR encode l'adresse publique de cette page suivie de #creer.</p>
+<p class="note">Prototype de test public uniquement — la relance déclenche une vraie notification système sur ce téléphone après autorisation, mais l'envoi automatique à tous les clients et le vrai pass Wallet demandent le backend préparé + le compte gratuit WalletWallet (signature Apple/Google). Aucune donnée envoyée, carte gardée dans ce navigateur seulement, restaurant non contacté. Le QR encode l'adresse publique de cette page suivie de #creer.</p>
 
 <div class="sheetWrap" id="sheetWrap" aria-hidden="true">
   <div class="sheetBg" id="sheetBg"></div>
@@ -653,44 +650,36 @@ $('sheetClose').addEventListener('click', e => { ripple(e, e.currentTarget); clo
 $('sheetBg').addEventListener('click', closeSheet);
 $('sheetPrimary').addEventListener('click', e => { ripple(e, e.currentTarget); const a = sheetPrimaryAction; closeSheet(); if (a) setTimeout(a, 170); });
 
-// ===== Wallet direct + notifications système =====
-// Remplir ces URLs quand les comptes émetteurs seront activés :
-// Google : lien signé https://pay.google.com/gp/v/save/<JWT> (issuer ID + compte de service, gratuit, démo puis publication validée par Google)
-// Apple : lien .pkpass signé (certificat Pass Type ID, Apple Developer payant ou plateforme tierce)
-const WALLET = { googleSaveUrl: '', applePassUrl: '' };
-let deferredInstallPrompt = null;
-window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstallPrompt = e; });
+// ===== Vrai Wallet (Fidélia) : pass signé Apple + Google, aucun raccourci =====
+// Voie gratuite retenue : WalletWallet (1 000 passes/mois gratuits, sans CB,
+// signe Apple .pkpass ET Google Wallet, aucun compte Apple Developer ni
+// émetteur Google à créer). La clé API ne va JAMAIS dans cette page publique :
+// elle vit dans le secret du backend (fonction Supabase préparée :
+// backend-wallet/supabase-function.ts). Ici on appelle seulement le backend,
+// qui renvoie { googleSaveUrl, applePassUrl } pour CE client.
+const WALLET = { apiEndpoint: '' }; // ex. https://<projet>.supabase.co/functions/v1/wallet-pass
 if (/iPhone|iPad|iPod/i.test(navigator.userAgent)) {
   const grid = $('walletGrid'); grid.appendChild($('btnGoogleWallet')); // Apple en premier sur iPhone
-  $('walletStatus').textContent = "Apple Wallet d'abord sur iPhone. Le vrai pass demande un certificat Apple signé ; en attendant, l'écran d'accueil marche tout de suite.";
 }
-async function installCard(btn){
+async function walletDirect(kind, btn){
   ripple({clientX:0,clientY:0}, btn);
-  if (deferredInstallPrompt) {
-    deferredInstallPrompt.prompt();
-    const choice = await deferredInstallPrompt.userChoice.catch(()=>null);
-    deferredInstallPrompt = null;
-    if (choice && choice.outcome === 'accepted') { if(card){card.wallet='home';save();} toast("Carte ajoutée à ton écran d'accueil"); return; }
+  if (WALLET.apiEndpoint && card) {
+    btn.disabled = true;
+    try {
+      const r = await fetch(WALLET.apiEndpoint, {method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({code:card.code, nom:card.nom, tel:card.tel, stamps:card.stamps, max:MAX, reward:'1 dessert offert'})});
+      const d = await r.json();
+      const url = kind === 'google' ? d.googleSaveUrl : d.applePassUrl;
+      if (url) { card.wallet = kind; save(); renderCard(); location.href = url; return; }
+      throw new Error(d.error || 'pass non renvoyé');
+    } catch(e){ toast('Wallet pas encore activé côté restaurant', true); }
+    btn.disabled = false; return;
   }
   openSheet(btn,
-    '<h3>Ajouter à ton écran d\'accueil</h3><p>Sur ton Samsung : menu du navigateur (⋮) → <b>Ajouter à l\'écran d\'accueil</b> ou <b>Installer l\'application</b>. Ta carte Ghys & Lo s\'ouvrira alors en un toucher, comme une appli, avec ton QR et tes tampons.</p>',
-    "C'est fait",
-    () => { if(card){card.wallet='home';save();renderCard();} toast("Carte sur ton écran d'accueil"); });
-}
-$('btnInstallCard').addEventListener('click', e => installCard(e.currentTarget));
-
-function walletDirect(kind, btn){
-  ripple({clientX:0,clientY:0}, btn);
-  const url = kind === 'google' ? WALLET.googleSaveUrl : WALLET.applePassUrl;
-  if (url) { if(card){card.wallet=kind;save();} location.href = url; return; }
-  const isGoogle = kind === 'google';
-  openSheet(btn,
-    '<h3>' + (isGoogle ? 'Google Wallet' : 'Apple Wallet') + ' : activation émetteur requise</h3>' +
-    (isGoogle
-      ? '<p>Le vrai pass Google est <b>gratuit, sans abonnement</b>, mais Google exige un <b>compte émetteur (Issuer ID)</b> dans la Google Pay & Wallet Console, un compte de service qui signe le lien d\'ajout, d\'abord en mode démo (comptes test seulement, mention TEST ONLY), puis une validation de publication pour tous les clients. Sans cette signature, aucun site ne peut ajouter un vrai pass à ton Google Wallet.</p><p>En attendant, ajoute la carte à ton écran d\'accueil : elle marche tout de suite sur ton Samsung.</p>'
-      : '<p>Le vrai pass Apple exige un fichier <b>.pkpass signé avec un certificat Pass Type ID</b>, donc un compte Apple Developer payant ou une plateforme qui signe à ta place. Sans cette signature, l\'iPhone refuse le pass.</p><p>En attendant, ajoute la carte à ton écran d\'accueil : elle marche tout de suite.</p>'),
-    "Ajouter à mon écran d'accueil",
-    () => installCard(btn));
+    '<h3>Vrai ' + (kind==='google' ? 'Google Wallet' : 'Apple Wallet') + ' — activation gratuite, 1 seule fois</h3>' +
+    '<p>Comme la vidéo Fidélia : la carte va <b>dans le Wallet</b>, pas en raccourci. La signature gratuite est prête côté code (WalletWallet, 1 000 passes/mois gratuits, sans carte bancaire, Apple + Google signés, aucun compte Apple Developer ni émetteur Google).</p>' +
+    '<p><b>Il manque une seule chose, que toi seul peux faire :</b> créer le compte gratuit WalletWallet avec ton e-mail, puis mettre sa clé API dans le secret du backend (jamais dans le chat, jamais dans la page). Ensuite ce bouton ajoute directement le vrai pass, les tampons se mettent à jour dans le Wallet, la relance 4 semaines et le parrainage +1 chacun restent comme ici.</p>',
+    "J'ai compris", null);
 }
 $('btnAppleWallet').addEventListener('click', e => walletDirect('apple', e.currentTarget));
 $('btnGoogleWallet').addEventListener('click', e => walletDirect('google', e.currentTarget));
