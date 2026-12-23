@@ -657,7 +657,7 @@ $('sheetPrimary').addEventListener('click', e => { ripple(e, e.currentTarget); c
 // elle vit dans le secret du backend (fonction Supabase préparée :
 // backend-wallet/supabase-function.ts). Ici on appelle seulement le backend,
 // qui renvoie { googleSaveUrl, applePassUrl } pour CE client.
-const WALLET = { apiEndpoint: '' }; // ex. https://<projet>.supabase.co/functions/v1/wallet-pass
+const WALLET = { apiEndpoint: 'https://winupkhnkybarovwvhvc.supabase.co/functions/v1/wallet-pass' }; // ex. https://<projet>.supabase.co/functions/v1/wallet-pass
 if (/iPhone|iPad|iPod/i.test(navigator.userAgent)) {
   const grid = $('walletGrid'); grid.appendChild($('btnGoogleWallet')); // Apple en premier sur iPhone
 }
